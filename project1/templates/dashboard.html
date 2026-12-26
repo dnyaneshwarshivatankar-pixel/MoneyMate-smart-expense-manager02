@@ -1,0 +1,83 @@
+{% extends "index.html" %} {% block body %}
+<main class="container pb-4">
+  <h2>Dashboard</h2>
+  <div class="row g-3">
+    {% for label, value, icon in [('Total
+    Income',t.income,'arrow-down-circle'),('Total
+    Expenses',t.expense,'arrow-up-circle'),('Available
+    Balance',t.balance,'wallet2'),('Total Savings',t.savings,'piggy-bank')] %}
+    <div class="col-sm-6 col-lg-3">
+      <div class="card p-3">
+        <span><i class="bi bi-{{ icon }} accent"></i> {{ label }}</span>
+        <h4>{{ value|money }}</h4>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  <div class="card p-3 my-3">
+    <h5>Monthly budget</h5>
+    {% if b.limit %}
+    <div class="progress">
+      <div
+        class="progress-bar {{ 'bg-danger' if b.pct>=100 else 'bg-warning' if b.pct>=80 }}"
+        style="width:{{ [b.pct,100]|min }}%"
+      >
+        {{ b.pct }}%
+      </div>
+    </div>
+    <small>{{ b.spent|money }} of {{ b.limit|money }} used</small>
+    {% if b.pct>=80 %}
+    <div class="alert alert-warning mt-2 mb-0">
+      {{ 'Budget reached or exceeded!' if b.pct>=100 else 'You are close to your
+      budget.' }}
+    </div>
+    {% endif %} {% else %}<a href="{{ url_for('budget') }}">Create a budget</a
+    >{% endif %}
+  </div>
+  <div class="row g-3">
+    <div class="col-lg-8">
+      <div class="card p-3">
+        <h5>Income vs expense</h5>
+        <canvas id="bar"></canvas>
+      </div>
+    </div>
+    <div class="col-lg-4">
+      <div class="card p-3">
+        <h5>Expense categories</h5>
+        <canvas id="pie"></canvas>
+      </div>
+    </div>
+    <div class="col-lg-6">
+      <div class="card p-3">
+        <h5>Savings progress</h5>
+        <canvas id="save"></canvas>
+      </div>
+    </div>
+    <div class="col-lg-6">
+      <div class="card p-3 table-responsive">
+        <h5>Recent transactions</h5>
+        <table class="table">
+          {% for r in recent %}
+          <tr>
+            <td>{{ r.date }}</td>
+            <td>{{ r.title }}</td>
+            <td class="text-{{ 'success' if r.type=='income' else 'danger' }}">
+              {{ r.type|title }} {{ r.amount|money }}
+            </td>
+          </tr>
+          {% else %}
+          <tr>
+            <td>No transactions yet.</td>
+          </tr>
+          {% endfor %}
+        </table>
+      </div>
+    </div>
+  </div>
+</main>
+<script>
+  chart('bar','bar',{{ months|tojson }},[{label:'Income',data:{{ inc|tojson }}},{label:'Expense',data:{{ exp|tojson }}}]);
+  chart('pie','pie',{{ labels|tojson }},[{data:{{ values|tojson }}}]);
+  chart('save','bar',{{ goals|tojson }},[{label:'Saved',data:{{ saved|tojson }}},{label:'Remaining',data:{{ remaining|tojson }}}],true);
+</script>
+{% endblock %}

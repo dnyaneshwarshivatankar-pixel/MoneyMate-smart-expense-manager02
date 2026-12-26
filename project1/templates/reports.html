@@ -1,0 +1,26 @@
+{% extends "index.html" %}
+{% block body %}
+<main class="container pb-4">
+<h2>Reports</h2>
+<form class="row g-2 mb-3">
+  <div class="col-md-3"><select class="form-select" name="period">{% for p in ['daily','weekly','monthly','custom'] %}<option value="{{ p }}" {{ 'selected' if p==period }}>{{ p|title }}</option>{% endfor %}</select></div>
+  <div class="col-md-3"><input class="form-control" type="date" name="start" value="{{ start }}" oninput="this.form.period.value='custom'"></div>
+  <div class="col-md-3"><input class="form-control" type="date" name="end" value="{{ end }}" oninput="this.form.period.value='custom'"></div>
+  <div class="col-md-3"><button class="btn btn-success w-100">Apply</button></div>
+</form>
+<p>{{ start }} to {{ end }}: <b class="text-success">Income {{ income|money }}</b> | <b class="text-danger">Expenses {{ expense|money }}</b> | Net {{ (income-expense)|money }}</p>
+<div class="row g-3">
+  <div class="col-md-6"><div class="card p-3"><h5>Income vs expense</h5><canvas id="cmp"></canvas></div></div>
+  <div class="col-md-6"><div class="card p-3"><h5>Expense categories</h5><canvas id="pie"></canvas></div></div>
+  <div class="col-12"><div class="card p-3"><h5>Trend</h5><canvas id="trend"></canvas></div></div>
+</div>
+<table class="table bg-white mt-3"><tr><th>Category</th><th>Spent</th></tr>
+{% for r in rows %}<tr><td>{{ r.category }}</td><td>{{ r.s|money }}</td></tr>{% endfor %}
+</table>
+</main>
+<script>
+chart('cmp','bar',['Total'],[{label:'Income',data:[{{ income }}]},{label:'Expense',data:[{{ expense }}]}]);
+chart('pie','pie',{{ labels|tojson }},[{data:{{ values|tojson }}}]);
+chart('trend','line',{{ days|tojson }},[{label:'Income',data:{{ inc|tojson }},borderColor:'#10b981'},{label:'Expense',data:{{ exp|tojson }},borderColor:'#0b1f3a'}]);
+</script>
+{% endblock %}

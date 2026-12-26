@@ -1,0 +1,80 @@
+{% extends "index.html" %} {% block body %}
+<main class="container pb-4">
+  <h2>Savings goals</h2>
+  <form method="post" class="card p-3 mb-3">
+    {{ csrf() }}
+    <input
+      class="form-control mb-2"
+      name="name"
+      placeholder="Goal name"
+      required
+    />
+    <input
+      class="form-control mb-2"
+      type="number"
+      step="0.01"
+      min="0.01"
+      name="target"
+      placeholder="Target amount"
+      required
+    />
+    <button class="btn btn-success" name="action" value="create">
+      Create goal
+    </button>
+  </form>
+  <div class="row g-3">
+    {% for g in goals %} {% set pct = (g.saved / g.target * 100)|round(1) %}
+    <div class="col-md-6">
+      <div class="card p-3">
+        <h5>{{ g.name }}</h5>
+        <div class="progress">
+          <div class="progress-bar" style="width:{{ [pct,100]|min }}%">
+            {{ pct }}%
+          </div>
+        </div>
+        <p class="my-2">
+          Saved {{ g.saved|money }} of {{ g.target|money }}. Remaining {{
+          [g.target-g.saved,0]|max|money }}
+        </p>
+        <form method="post" class="input-group mb-2">
+          {{ csrf() }}<input type="hidden" name="id" value="{{ g.id }}" />
+          <input
+            class="form-control"
+            type="number"
+            step="0.01"
+            name="amount"
+            placeholder="Add (negative to withdraw)"
+            required
+          />
+          <button class="btn btn-success" name="action" value="add">
+            Update
+          </button>
+        </form>
+        <form method="post" class="input-group">
+          {{ csrf() }}<input type="hidden" name="id" value="{{ g.id }}" />
+          <input class="form-control" name="name" value="{{ g.name }}" />
+          <input
+            class="form-control"
+            type="number"
+            step="0.01"
+            name="target"
+            value="{{ g.target }}"
+          />
+          <button class="btn btn-outline-primary" name="action" value="edit">
+            Edit
+          </button>
+          <button
+            class="btn btn-outline-danger"
+            name="action"
+            value="delete"
+            onclick="return confirm('Delete goal?');"
+          >
+            Delete
+          </button>
+        </form>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</main>
+{% endblock %}

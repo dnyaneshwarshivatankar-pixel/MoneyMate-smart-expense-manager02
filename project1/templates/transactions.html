@@ -1,0 +1,29 @@
+{% extends "index.html" %}
+{% block body %}
+<main class="container pb-4">
+<h2>Transactions</h2>
+<form class="row g-2 mb-3">
+  <div class="col-md-3"><input class="form-control" name="search" placeholder="Search" value="{{ args.search }}"></div>
+  <div class="col-md-2"><select class="form-select" name="type"><option value="">All types</option>{% for v in ['income','expense'] %}<option value="{{ v }}" {{ 'selected' if args.type==v }}>{{ v|title }}</option>{% endfor %}</select></div>
+  <div class="col-md-2"><select class="form-select" name="category"><option value="">All categories</option>{% for c in all_cats %}<option {{ 'selected' if args.category==c }}>{{ c }}</option>{% endfor %}</select></div>
+  <div class="col-md-2"><input class="form-control" type="date" name="start" value="{{ args.start }}"></div>
+  <div class="col-md-2"><input class="form-control" type="date" name="end" value="{{ args.end }}"></div>
+  <div class="col-md-1"><button class="btn btn-success w-100" aria-label="Filter"><i class="bi bi-search"></i></button></div>
+</form>
+<div class="card p-3 table-responsive">
+<table class="table align-middle">
+<tr><th>Date</th><th>Title</th><th>Category</th><th>Type</th><th>Amount</th><th>Actions</th></tr>
+{% for r in rows %}
+<tr><td>{{ r.date }}</td><td>{{ r.title }}<br><small>{{ r.note }}</small></td><td>{{ r.category }}</td>
+<td><span class="badge bg-{{ 'success' if r.type=='income' else 'danger' }}">{{ r.type|title }}</span></td>
+<td>{{ r.amount|money }}</td>
+<td class="text-nowrap"><a class="btn btn-sm btn-outline-primary" href="{{ url_for('edit', id=r.id) }}">Edit</a>
+<form class="d-inline" method="post" action="{{ url_for('delete', id=r.id) }}" onsubmit="return confirm('Delete?')">{{ csrf() }}<button class="btn btn-sm btn-outline-danger">Delete</button></form></td></tr>
+{% else %}<tr><td colspan="6">No transactions found.</td></tr>{% endfor %}
+</table>
+</div>
+<ul class="pagination mt-3 flex-wrap">
+{% for p in range(1, pages+1) %}<li class="page-item {{ 'active' if p==page }}"><a class="page-link" href="{{ url_for('transactions', page=p, **args) }}">{{ p }}</a></li>{% endfor %}
+</ul>
+</main>
+{% endblock %}

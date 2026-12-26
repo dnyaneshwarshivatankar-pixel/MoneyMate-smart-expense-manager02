@@ -1,0 +1,52 @@
+{% extends "index.html" %} {% block body %}
+<main class="container py-3" style="max-width: 520px">
+  <form method="post" class="card p-4 mb-3">
+    {{ csrf() }}
+    <h3><i class="bi bi-person-circle accent"></i> {{ user.name }}</h3>
+    <input
+      class="form-control mb-2"
+      name="name"
+      value="{{ user.name }}"
+      required
+    />
+    <input
+      class="form-control mb-2"
+      type="email"
+      name="email"
+      value="{{ user.email }}"
+      required
+    />
+    <input
+      class="form-control mb-2"
+      name="phone"
+      value="{{ user.phone }}"
+      required
+    />
+    <button class="btn btn-success" name="action" value="info">
+      Update profile
+    </button>
+  </form>
+  <form method="post" class="card p-4">
+    {{ csrf() }}
+    <h5>Change password</h5>
+    <input
+      class="form-control mb-2"
+      type="password"
+      name="current"
+      placeholder="Current password"
+      required
+    />
+    <input
+      class="form-control mb-2"
+      type="password"
+      name="new"
+      placeholder="New password"
+      minlength="8"
+      required
+    />
+    <button class="btn btn-success" name="action" value="password">
+      Change password
+    </button>
+  </form>
+</main>
+{% endblock %}
